@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tercile: order sync and currency, fix for review 2.1.4</title>
+<link rel="icon" href="../favicon.svg">
+<style>
+  :root { --ink:#111; --paper:#F4F3EF; --muted:#666; --rule:#111; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.6 -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 48px 24px 80px; }
+  h1 { font-size: 26px; line-height:1.25; margin: 0 0 8px; }
+  h2 { font-size: 17px; margin: 44px 0 6px; border-top: 3px solid var(--rule); padding-top: 14px; }
+  p { max-width: 70ch; }
+  .muted { color: var(--muted); font-size: 13.5px; }
+  table { border-collapse: collapse; margin: 18px 0; font-variant-numeric: tabular-nums; }
+  th, td { border: 1px solid #bbb; padding: 7px 14px; text-align: left; }
+  th { background: #e7e5de; font-weight: 600; }
+  .pair { display:grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+  figure { margin:0; }
+  figure img { width:100%; height:auto; border:1px solid #bbb; background:#fff; display:block; }
+  figcaption { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
+  @media (max-width: 720px) { .pair { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Order sync and currency: fix for requirement 2.1.4</h1>
+<p class="muted">Tercile · App Store review 149708 · recorded 7 December 2026 on a fresh development store</p>
+
+<p><b>What the reviewer saw:</b> orders in a USD store were shown in euros, and revenue read “€6K” both before and after two new orders.</p>
+<p><b>What changed:</b></p>
+<ul>
+  <li><b>Currency.</b> All money in the app is shown in the store’s own currency, read from Shopify (<code>shop.currencyCode</code>). Nothing is hard-coded to euros.</li>
+  <li><b>Precision.</b> Amounts are never abbreviated (“6K” is gone). Below 10,000 they keep cents, so a single small order matches Shopify exactly.</li>
+  <li><b>Sync.</b> New, edited, cancelled and deleted orders reach the app through the <code>orders/*</code> webhooks. When a page opens, it also re-reads orders updated in the last 48 hours.</li>
+</ul>
+<p>The recording below uses a brand-new development store whose currency is <b>Singapore dollars</b>, so the currency shown can only have come from the store. A USD store shows $ in exactly the same way.</p>
+
+<table>
+  <tr><th>Step</th><th>Shopify admin</th><th>Tercile overview</th></tr>
+  <tr><td>Before</td><td>0 orders</td><td>No data yet</td></tr>
+  <tr><td>After order #1001 (S$24.95)</td><td>1 order, $24.95 SGD</td><td>1 order · SGD 24.95</td></tr>
+  <tr><td>After order #1002 (S$24.95)</td><td>2 orders, $49.90 SGD</td><td>2 orders · SGD 49.90</td></tr>
+</table>
+
+<h2>1 · Before: no orders</h2>
+<div class="pair">
+  <figure><img src="0-shopify-orders.jpg" alt="Shopify admin orders page with no orders"><figcaption>Shopify admin: no orders yet</figcaption></figure>
+  <figure><img src="0-tercile.jpg" alt="Tercile overview showing no data yet"><figcaption>Tercile: “No data yet”</figcaption></figure>
+</div>
+
+<h2>2 · After the first order (#1001, S$24.95)</h2>
+<div class="pair">
+  <figure><img src="1-shopify-orders.jpg" alt="Shopify admin showing order 1001 for 24.95 SGD"><figcaption>Shopify admin: order #1001, $24.95 SGD</figcaption></figure>
+  <figure><img src="1-tercile.jpg" alt="Tercile overview showing 1 order and SGD 24.95 revenue"><figcaption>Tercile: 1 order, revenue SGD 24.95</figcaption></figure>
+</div>
+
+<h2>3 · After the second order (#1002, S$24.95)</h2>
+<div class="pair">
+  <figure><img src="2-shopify-orders.jpg" alt="Shopify admin showing two orders"><figcaption>Shopify admin: orders #1001 and #1002</figcaption></figure>
+  <figure><img src="2-tercile.jpg" alt="Tercile overview showing 2 orders and SGD 49.90 revenue"><figcaption>Tercile: 2 orders, revenue SGD 49.90</figcaption></figure>
+</div>
+
+<p class="muted" style="margin-top:40px">Questions: hello@tercile.app</p>
+</main>
+</body>
+</html>
